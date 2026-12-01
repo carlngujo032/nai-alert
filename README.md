@@ -57,7 +57,7 @@ Folders:
    This relaunches the app every minute if a student closes it.
 
 ## STEP 7 - Test
-On the dashboard, hold TEST / DRILL for 2 seconds. Every online PC should show the popup.
+On the dashboard, tap TEST / DRILL. Every online PC should show the popup.
 Press "WE ARE SAFE" on a PC (the dashboard shows it), then "ALL CLEAR" on the dashboard.
 
 

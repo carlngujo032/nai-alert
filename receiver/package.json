@@ -1,0 +1,17 @@
+{
+  "name": "school-alert",
+  "version": "1.0.0",
+  "description": "School Alert receiver",
+  "main": "main.js",
+  "author": "School",
+  "scripts": { "start": "electron .", "build": "electron-builder --win" },
+  "dependencies": { "socket.io-client": "4.7.5" },
+  "devDependencies": { "electron": "^33.0.0", "electron-builder": "^25.0.0" },
+  "build": {
+    "appId": "ph.school.alert",
+    "productName": "School Alert",
+    "files": ["main.js", "preload.js", "*.html", "config.json", "assets/**"],
+    "win": { "target": "nsis", "icon": "assets/icon.png" },
+    "nsis": { "oneClick": true, "perMachine": true, "runAfterFinish": true }
+  }
+}

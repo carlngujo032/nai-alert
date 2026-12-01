@@ -1,0 +1,119 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>School Emergency Alert</title>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#c00000">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Alert">
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,sans-serif;background:#111;color:#eee}
+.wrap{max-width:900px;margin:0 auto;padding:16px}h1{font-size:20px;margin:8px 0 14px}h2{font-size:16px;margin:22px 0 8px}
+input,button{font:inherit}
+input{padding:12px;border-radius:8px;border:1px solid #444;background:#222;color:#eee;width:100%}
+.btn{padding:10px 14px;border:0;border-radius:8px;background:#333;color:#fff;cursor:pointer}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.hold{position:relative;overflow:hidden;height:110px;font-size:20px;font-weight:700;border-radius:14px;border:0;color:#fff;user-select:none;-webkit-user-select:none;touch-action:none;cursor:pointer}
+.hold small{display:block;font-size:12px;font-weight:400;opacity:.85}
+.hold::after{content:"";position:absolute;left:0;bottom:0;height:8px;width:0;background:#fff}
+.hold.holding::after{width:100%;transition:width 2s linear}
+.fire{background:#d9480f}.quake{background:#a16207}.lock{background:#7c1d1d}.gen{background:#c00000}.test{background:#2563eb;height:56px;grid-column:1/-1}
+#banner{display:none;background:#c00000;padding:14px;border-radius:12px;margin-bottom:14px;font-weight:700}
+#banner button{margin-top:8px;background:#fff;color:#000}
+table{width:100%;border-collapse:collapse}td,th{padding:8px;border-bottom:1px solid #333;text-align:left;font-size:14px}
+.on{color:#4ade80}.off{color:#f87171}.row{display:flex;gap:8px}
+@media(max-width:500px){.grid{grid-template-columns:1fr}}
+</style></head><body>
+
+<div id="login" class="wrap">
+  <h1>School Emergency Alert</h1>
+  <input id="pw" type="password" placeholder="Admin password" onkeydown="if(event.key==='Enter')login()">
+  <p><button class="btn" onclick="login()">Login</button> <span id="err" class="off"></span></p>
+</div>
+
+<div id="app" class="wrap" style="display:none">
+  <h1>School Emergency Alert <span id="conn" class="off" style="font-size:13px"></span></h1>
+  <div id="banner"><div id="bannerText"></div><button class="btn" onclick="socket.emit('clear')">ALL CLEAR (close alert on all PCs)</button></div>
+
+  <p style="opacity:.8;margin-top:0">Press and HOLD a button for 2 seconds to send.</p>
+  <div class="grid">
+    <button class="hold gen"  data-type="general">EMERGENCY<small>general alert</small></button>
+    <button class="hold fire" data-type="fire">FIRE</button>
+    <button class="hold quake" data-type="earthquake">EARTHQUAKE</button>
+    <button class="hold lock" data-type="lockdown">LOCKDOWN</button>
+    <button class="hold test" data-type="test">TEST / DRILL</button>
+  </div>
+
+  <h2 id="summary">Classrooms</h2>
+  <div style="overflow-x:auto"><table>
+    <thead><tr><th>Room</th><th>Status</th><th>Safe?</th><th></th></tr></thead>
+    <tbody id="rooms"></tbody>
+  </table></div>
+
+  <h2>Add classroom</h2>
+  <div class="row"><input id="newRoom" placeholder="e.g. Grade 5 - Rizal"><button class="btn" onclick="addRoom()">Add</button></div>
+  <p style="opacity:.7;font-size:13px">Each room gets its own secret token. Copy it and type it in the School Alert app on that computer.</p>
+  <p><button class="btn" onclick="logout()">Logout</button></p>
+</div>
+
+<script src="config.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/socket.io-client@4.7.5/dist/socket.io.min.js"></script>
+<script>
+let pw = sessionStorage.getItem('pw') || '', socket, active = null, rooms = [];
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+async function api(path, opt = {}) {
+  const r = await fetch(SERVER_URL + path, { ...opt, headers: { 'content-type': 'application/json', 'x-admin-password': pw } });
+  if (!r.ok) throw new Error(r.status);
+  return r.json();
+}
+async function login() {
+  pw = $('pw').value || pw;
+  try { await api('/api/login', { method: 'POST' }); sessionStorage.setItem('pw', pw); start(); }
+  catch (e) { $('err').textContent = e.message === '401' ? 'Wrong password' : 'Cannot reach server (it may be waking up - try again)'; }
+}
+function logout() { sessionStorage.clear(); location.reload(); }
+
+function start() {
+  $('login').style.display = 'none'; $('app').style.display = 'block';
+  socket = io(SERVER_URL, { auth: { role: 'admin', password: pw } });
+  socket.on('connect', () => { $('conn').textContent = '● connected'; $('conn').className = 'on'; loadRooms(); });
+  socket.on('disconnect', () => { $('conn').textContent = '○ disconnected'; $('conn').className = 'off'; });
+  socket.on('state', s => { active = s.active; draw(); });
+  socket.on('rooms', loadRooms);
+  socket.on('denied', logout);
+  document.querySelectorAll('.hold').forEach(b => {
+    let t; const stop = () => { clearTimeout(t); b.classList.remove('holding'); };
+    b.addEventListener('pointerdown', e => { e.preventDefault(); b.classList.add('holding'); t = setTimeout(() => { stop(); socket.emit('trigger', { type: b.dataset.type }); }, 2000); });
+    ['pointerup', 'pointerleave', 'pointercancel'].forEach(ev => b.addEventListener(ev, stop));
+    b.addEventListener('contextmenu', e => e.preventDefault());
+  });
+}
+async function loadRooms() { try { rooms = await api('/api/rooms'); draw(); } catch (e) {} }
+
+function draw() {
+  const on = rooms.filter(r => r.online).length, ack = rooms.filter(r => r.acked).length;
+  $('summary').textContent = `Classrooms - ${on}/${rooms.length} online` + (active ? ` - ${ack} marked safe` : '');
+  $('banner').style.display = active ? 'block' : 'none';
+  if (active) $('bannerText').textContent = `ALERT ACTIVE: ${active.title} - ${ack}/${rooms.length} rooms acknowledged`;
+  $('rooms').innerHTML = rooms.map(r => `<tr>
+    <td>${esc(r.name)}</td>
+    <td class="${r.online ? 'on' : 'off'}">${r.online ? '● Online' : '○ Offline'}</td>
+    <td>${active ? (r.acked ? '✅ Safe' : '—') : ''}</td>
+    <td><button class="btn" data-copy="${r.token}">Copy token</button> <button class="btn" data-del="${r.id}">Delete</button></td></tr>`).join('');
+}
+$('rooms') && document.addEventListener('click', async e => {
+  const c = e.target.dataset.copy, d = e.target.dataset.del;
+  if (c) { await navigator.clipboard.writeText(c); e.target.textContent = 'Copied!'; setTimeout(() => e.target.textContent = 'Copy token', 1500); }
+  if (d && confirm('Delete this classroom?')) { await api('/api/rooms/' + d, { method: 'DELETE' }); loadRooms(); }
+});
+async function addRoom() {
+  const name = $('newRoom').value.trim(); if (!name) return;
+  try { await api('/api/rooms', { method: 'POST', body: JSON.stringify({ name }) }); $('newRoom').value = ''; loadRooms(); }
+  catch (e) { alert('Could not add (name may already exist)'); }
+}
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
+if (pw) login();
+</script></body></html>

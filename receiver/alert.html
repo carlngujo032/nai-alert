@@ -1,0 +1,37 @@
+<!doctype html><html><head><meta charset="utf-8"><title>ALERT</title>
+<style>
+html,body{margin:0;height:100%;overflow:hidden;font-family:system-ui,sans-serif;color:#fff;cursor:default;user-select:none}
+body{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:30px;animation:flash 1s infinite}
+body.safe{animation:none;background:#14532d}
+@keyframes flash{0%,100%{background:#b00000}50%{background:#ff1a1a}}
+h1{font-size:12vw;margin:0;letter-spacing:.04em}
+p{font-size:3.2vw;max-width:80vw;margin:2vh 0 5vh}
+button{font-size:2.6vw;padding:2vh 4vw;border:0;border-radius:16px;background:#fff;color:#000;font-weight:700;cursor:pointer}
+#st{font-size:2.4vw;margin-top:3vh}
+</style></head>
+<body>
+<h1 id="title">EMERGENCY</h1>
+<p id="msg"></p>
+<button id="ackBtn" onclick="ack()">WE ARE SAFE - ACKNOWLEDGE</button>
+<div id="st"></div>
+<script>
+const ctx = new (window.AudioContext || window.webkitAudioContext)();
+const osc = ctx.createOscillator(), gain = ctx.createGain();
+osc.type = 'square'; osc.connect(gain); gain.connect(ctx.destination); gain.gain.value = 1; osc.start();
+let hi = false;
+setInterval(() => { hi = !hi; osc.frequency.setValueAtTime(hi ? 960 : 640, ctx.currentTime); }, 500);
+function ack() {
+  api.ack(); gain.gain.value = 0;              // mute siren after acknowledging
+  document.body.classList.add('safe');
+  document.getElementById('ackBtn').style.display = 'none';
+  document.getElementById('st').textContent = 'Acknowledged. Wait for instructions.';
+}
+api.onAlert(a => {
+  ctx.resume();
+  document.getElementById('title').textContent = a.title;
+  document.getElementById('msg').textContent = a.message;
+  document.body.classList.remove('safe'); gain.gain.value = 1;
+  document.getElementById('ackBtn').style.display = '';
+  document.getElementById('st').textContent = '';
+});
+</script></body></html>

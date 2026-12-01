@@ -90,6 +90,9 @@ summary{font-weight:700;cursor:pointer}
 .note{font-size:12px;color:var(--mut);margin:10px 0 0}
 .logout{display:block;margin:22px auto 0;padding:12px 22px;border-radius:12px;background:var(--card);border:1px solid var(--line);color:var(--mut)}
 
+.srow{display:flex;align-items:center;gap:8px;margin-top:12px}
+.sl{width:112px;font-size:14px;flex-shrink:0}
+select{flex:1;min-width:0;padding:12px;border-radius:12px;border:1px solid var(--line);background:#0f0f15;color:var(--txt);font-size:15px}
 /* toast */
 #toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom));transform:translate(-50%,30px);opacity:0;pointer-events:none;background:#fff;color:#111;font-weight:700;padding:13px 20px;border-radius:14px;transition:.25s;z-index:50;max-width:90vw;text-align:center}
 #toast.show{opacity:1;transform:translate(-50%,0)}
@@ -139,6 +142,12 @@ summary{font-weight:700;cursor:pointer}
   <div id="rooms"></div>
 
   <details>
+    <summary>🔊 Alert sounds</summary>
+    <div id="sndList"></div>
+    <p class="note">Pick the sound each alert plays on the classroom computers. Changes apply immediately. The ▶ button plays a 4-second preview on THIS device only, not in the classrooms.</p>
+  </details>
+
+  <details>
     <summary>➕ Add classroom</summary>
     <div class="arow"><input id="newRoom" placeholder="e.g. Grade 5 - Rizal"><button onclick="addRoom()">Add</button></div>
     <p class="note">Each room gets a secret token. Tap ⋯ on the room, then Copy token, and paste it into the School Alert app on that computer.</p>
@@ -148,6 +157,7 @@ summary{font-weight:700;cursor:pointer}
 <div id="toast"></div>
 
 <script src="config.js"></script>
+<script src="sounds.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/socket.io-client@4.7.5/dist/socket.io.min.js"></script>
 <script>
 let cred = '', socket, active = null, rooms = [], filter = 'all', cool = false, prevId = null;
@@ -212,7 +222,7 @@ function send(type, label) {
 function start() {
   $('login').hidden = true; $('splash').hidden = true; $('app').hidden = false;
   socket = io(SERVER_URL, { auth: { role: 'admin', password: cred } });
-  socket.on('connect', () => { $('dot').className = 'dot on'; $('connTxt').textContent = 'connected'; setBtns(); loadRooms(); });
+  socket.on('connect', () => { $('dot').className = 'dot on'; $('connTxt').textContent = 'connected'; setBtns(); loadRooms(); loadSounds(); });
   socket.on('disconnect', () => { $('dot').className = 'dot'; $('connTxt').textContent = 'offline'; setBtns(); });
   socket.on('connect_error', () => { $('dot').className = 'dot'; $('connTxt').textContent = 'offline'; setBtns(); });
   socket.on('state', s => {
@@ -277,6 +287,26 @@ async function addRoom() {
   try { await api('/api/rooms', { method: 'POST', body: JSON.stringify({ name }) }); $('newRoom').value = ''; toast('Classroom added', 'ok'); loadRooms(); }
   catch (e) { toast('Could not add (name may already exist)', 'err'); }
 }
+const TYPES = [['general', '🚨 Emergency'], ['fire', '🔥 Fire'], ['earthquake', '🌍 Earthquake'], ['lockdown', '🔒 Lockdown'], ['test', '🧪 Test / Drill']];
+let sounds = {}, prev = null, prevT;
+async function loadSounds() { try { sounds = await api('/api/sounds'); renderSounds(); } catch (e) {} }
+function renderSounds() {
+  $('sndList').innerHTML = TYPES.map(([t, l]) => `<div class="srow"><div class="sl">${l}</div>
+    <select data-snd="${t}">${SOUND_LIST.map(o => `<option value="${esc(o.id)}" ${sounds[t] === o.id ? 'selected' : ''}>${esc(o.label)}</option>`).join('')}</select>
+    <button class="more" data-play="${t}" aria-label="Preview">▶</button></div>`).join('');
+}
+document.addEventListener('change', async e => {
+  const t = e.target.dataset.snd; if (!t) return;
+  try { sounds = await api('/api/sounds', { method: 'PUT', body: JSON.stringify({ type: t, sound: e.target.value }) }); toast('Sound saved', 'ok'); }
+  catch (err) { toast('Could not save sound', 'err'); }
+});
+document.addEventListener('click', e => {
+  const t = e.target.dataset.play; if (!t) return;
+  if (!prev) prev = createSiren();
+  prev.play(sounds[t] || DEFAULT_SOUND[t]);
+  clearTimeout(prevT); prevT = setTimeout(() => prev.stop(), 4000);
+  toast('Preview playing (this device only)');
+});
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
 autoLogin();
 </script></body></html>

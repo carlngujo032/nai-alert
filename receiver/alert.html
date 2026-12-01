@@ -33,7 +33,7 @@ api.onAlert(a => {
     document.body.classList.remove('safe');
     $('ackBtn').style.display = '';
     $('st').textContent = '';
-    siren.play(a.type);
+    siren.play(a.sound || DEFAULT_SOUND[a.type]);
   }
 });
 </script></body></html>

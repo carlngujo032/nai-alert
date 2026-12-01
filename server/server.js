@@ -32,6 +32,8 @@ const ALERTS = {
 
 let active = null;          // current alert
 let lastTrigger = 0;
+const DEFAULT_SOUNDS = { general: 'siren', fire: 'beep', earthquake: 'wail', lockdown: 'triple', test: 'chime' };
+const soundMap = { ...DEFAULT_SOUNDS };   // which sound each alert type plays (chosen on the admin page)
 const online = new Map();   // roomId -> connection count
 const fails = new Map();    // ip -> {n, until}
 
@@ -62,7 +64,7 @@ function checkPassword(pw, ip) {
 const adminOnly = (req, res, next) =>
   checkPassword(req.get('x-admin-password'), req.ip) ? next() : res.status(401).json({ error: 'unauthorized' });
 
-const publicActive = () => active && { id: active.id, type: active.type, title: active.title, message: active.message, at: active.at };
+const publicActive = () => active && { id: active.id, type: active.type, sound: active.sound, title: active.title, message: active.message, at: active.at };
 
 async function roomList() {
   const { rows } = await pool.query('select id, name, token, last_seen from rooms order by name');
@@ -91,6 +93,15 @@ app.delete('/api/rooms/:id', adminOnly, async (req, res) => {
   pushRooms(); res.json({ ok: true });
 });
 
+app.get('/api/sounds', adminOnly, (req, res) => res.json(soundMap));
+app.put('/api/sounds', adminOnly, async (req, res) => {
+  const { type, sound } = req.body || {};
+  if (!ALERTS[type] || !/^[\w .-]{1,40}$/.test(String(sound || ''))) return res.status(400).json({ error: 'invalid' });
+  await pool.query("insert into settings(key, value) values($1,$2) on conflict (key) do update set value=excluded.value", ['sound:' + type, sound]);
+  soundMap[type] = sound;
+  res.json(soundMap);
+});
+
 // ---------- Realtime ----------
 io.on('connection', (socket) => {
   const auth = socket.handshake.auth || {};
@@ -106,7 +117,7 @@ io.on('connection', (socket) => {
       if (!def || Date.now() - lastTrigger < 3000) return;
       lastTrigger = Date.now();
       const { rows } = await pool.query('insert into alerts(type) values($1) returning id, created_at', [type]);
-      active = { id: rows[0].id, type, ...def, at: rows[0].created_at, acks: new Set() };
+      active = { id: rows[0].id, type, sound: soundMap[type], ...def, at: rows[0].created_at, acks: new Set() };
       io.to('rooms').emit('alert', publicActive());
       io.to('admins').emit('state', { active: publicActive() });
       pushRooms();
@@ -159,13 +170,16 @@ io.on('connection', (socket) => {
     create table if not exists rooms(id serial primary key, name text unique not null, token text unique not null, last_seen timestamptz);
     create table if not exists alerts(id serial primary key, type text not null, created_at timestamptz default now(), cleared_at timestamptz);
     create table if not exists acks(alert_id int references alerts(id) on delete cascade, room_id int references rooms(id) on delete cascade, at timestamptz default now(), primary key(alert_id, room_id));
+    create table if not exists settings(key text primary key, value text);
   `);
+  const st = await pool.query("select key, value from settings where key like 'sound:%'");
+  for (const r of st.rows) { const t = r.key.slice(6); if (ALERTS[t]) soundMap[t] = r.value; }
   // restore an unfinished alert after a server restart
   const a = await pool.query('select id, type, created_at from alerts where cleared_at is null order by id desc limit 1');
   if (a.rows[0] && ALERTS[a.rows[0].type]) {
     const r = a.rows[0];
     const ak = await pool.query('select room_id from acks where alert_id=$1', [r.id]);
-    active = { id: r.id, type: r.type, ...ALERTS[r.type], at: r.created_at, acks: new Set(ak.rows.map(x => x.room_id)) };
+    active = { id: r.id, type: r.type, sound: soundMap[r.type], ...ALERTS[r.type], at: r.created_at, acks: new Set(ak.rows.map(x => x.room_id)) };
   }
   server.listen(PORT, () => console.log('Alert server running on port ' + PORT));
 })().catch(e => { console.error(e); process.exit(1); });

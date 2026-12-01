@@ -39,7 +39,19 @@ const safeEq = (a) => {
   const x = Buffer.from(String(a || '')), y = Buffer.from(ADMIN_PASSWORD);
   return x.length === y.length && crypto.timingSafeEqual(x, y);
 };
+// Long-lived login token (90 days, signed with a key derived from ADMIN_PASSWORD).
+// Changing ADMIN_PASSWORD on Render logs out every device.
+const SESSION_KEY = crypto.createHash('sha256').update('alert-session:' + ADMIN_PASSWORD).digest();
+const sign = exp => crypto.createHmac('sha256', SESSION_KEY).update(String(exp)).digest('hex');
+const makeToken = () => { const exp = Date.now() + 90 * 24 * 3600 * 1000; return exp + '.' + sign(exp); };
+function validToken(t) {
+  const m = /^(\d+)\.([0-9a-f]{64})$/.exec(String(t || ''));
+  if (!m || Number(m[1]) < Date.now()) return false;
+  const a = Buffer.from(m[2], 'hex'), b = Buffer.from(sign(m[1]), 'hex');
+  return a.length === b.length && crypto.timingSafeEqual(a, b);
+}
 function checkPassword(pw, ip) {
+  if (validToken(pw)) return true;
   const f = fails.get(ip) || { n: 0, until: 0 };
   if (f.until > Date.now()) return false;
   if (safeEq(pw)) { fails.delete(ip); return true; }
@@ -64,7 +76,7 @@ const pushRooms = () => io.to('admins').emit('rooms');
 
 // ---------- REST (admin) ----------
 app.get('/', (req, res) => res.send('ok'));
-app.post('/api/login', adminOnly, (req, res) => res.json({ ok: true }));
+app.post('/api/login', adminOnly, (req, res) => res.json({ ok: true, token: makeToken() }));
 app.get('/api/rooms', adminOnly, async (req, res) => res.json(await roomList()));
 app.post('/api/rooms', adminOnly, async (req, res) => {
   const name = String(req.body.name || '').trim().slice(0, 60);

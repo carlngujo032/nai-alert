@@ -21,6 +21,7 @@ button{cursor:pointer;border:0;color:inherit}
 [hidden]{display:none!important}
 
 /* login */
+#splash{min-height:100vh;display:flex;align-items:center;justify-content:center;color:var(--mut);text-align:center;padding:20px}
 #login{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px}
 .lcard{width:100%;max-width:380px;background:var(--card);border:1px solid var(--line);border-radius:22px;padding:28px 22px;text-align:center}
 .logo{font-size:54px;line-height:1}
@@ -97,7 +98,8 @@ summary{font-weight:700;cursor:pointer}
 @media(min-width:600px){.alert{min-height:150px}}
 </style></head><body>
 
-<div id="login">
+<div id="splash">Connecting...</div>
+<div id="login" hidden>
   <div class="lcard">
     <div class="logo">🚨</div>
     <h1>School Emergency Alert</h1>
@@ -148,7 +150,7 @@ summary{font-weight:700;cursor:pointer}
 <script src="config.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/socket.io-client@4.7.5/dist/socket.io.min.js"></script>
 <script>
-let pw = sessionStorage.getItem('pw') || '', socket, active = null, rooms = [], filter = 'all', cool = false, prevId = null;
+let cred = '', socket, active = null, rooms = [], filter = 'all', cool = false, prevId = null;
 let locked = false; try { locked = localStorage.getItem('locked') === '1'; } catch (e) {}
 const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -159,16 +161,36 @@ function toast(msg, kind) {
   clearTimeout(tt); tt = setTimeout(() => t.className = '', 2600);
 }
 async function api(path, opt = {}) {
-  const r = await fetch(SERVER_URL + path, { ...opt, headers: { 'content-type': 'application/json', 'x-admin-password': pw } });
+  const r = await fetch(SERVER_URL + path, { ...opt, headers: { 'content-type': 'application/json', 'x-admin-password': cred } });
   if (!r.ok) throw new Error(r.status);
   return r.json();
 }
+const getTok = () => { try { return localStorage.getItem('token') || ''; } catch (e) { return ''; } };
+const setTok = t => { try { t ? localStorage.setItem('token', t) : localStorage.removeItem('token'); } catch (e) {} };
+function showLogin() { $('splash').hidden = true; $('login').hidden = false; }
+async function enter() {
+  const r = await api('/api/login', { method: 'POST' });
+  if (r.token) { setTok(r.token); cred = r.token; }   // stay signed in on this device
+  start();
+}
 async function login() {
-  pw = $('pw').value || pw; $('err').textContent = '';
-  try { await api('/api/login', { method: 'POST' }); sessionStorage.setItem('pw', pw); start(); }
+  const pass = $('pw').value; $('err').textContent = '';
+  if (!pass) return;
+  cred = pass;
+  try { await enter(); }
   catch (e) { $('err').textContent = e.message === '401' ? 'Wrong password' : 'Cannot reach server - wait a few seconds and try again'; }
 }
-function logout() { sessionStorage.clear(); location.reload(); }
+async function autoLogin() {
+  const t = getTok();
+  if (!t) return showLogin();
+  cred = t;
+  try { await enter(); }
+  catch (e) {
+    if (e.message === '401') { setTok(''); showLogin(); }
+    else { $('splash').textContent = 'Connecting to server... (it may be waking up)'; setTimeout(autoLogin, 3000); }
+  }
+}
+function logout() { setTok(''); sessionStorage.clear(); location.reload(); }
 
 function connected() { return socket && socket.connected; }
 function setBtns() {
@@ -188,8 +210,8 @@ function send(type, label) {
 }
 
 function start() {
-  $('login').hidden = true; $('app').hidden = false;
-  socket = io(SERVER_URL, { auth: { role: 'admin', password: pw } });
+  $('login').hidden = true; $('splash').hidden = true; $('app').hidden = false;
+  socket = io(SERVER_URL, { auth: { role: 'admin', password: cred } });
   socket.on('connect', () => { $('dot').className = 'dot on'; $('connTxt').textContent = 'connected'; setBtns(); loadRooms(); });
   socket.on('disconnect', () => { $('dot').className = 'dot'; $('connTxt').textContent = 'offline'; setBtns(); });
   socket.on('connect_error', () => { $('dot').className = 'dot'; $('connTxt').textContent = 'offline'; setBtns(); });
@@ -256,5 +278,5 @@ async function addRoom() {
   catch (e) { toast('Could not add (name may already exist)', 'err'); }
 }
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
-if (pw) login();
+autoLogin();
 </script></body></html>

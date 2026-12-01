@@ -10,7 +10,7 @@
   "build": {
     "appId": "ph.school.alert",
     "productName": "School Alert",
-    "files": ["main.js", "preload.js", "*.html", "config.json", "assets/**"],
+    "files": ["main.js", "preload.js", "sounds.js", "*.html", "config.json", "assets/**"],
     "win": { "target": "nsis", "icon": "assets/icon.png" },
     "nsis": { "oneClick": true, "perMachine": true, "runAfterFinish": true }
   }

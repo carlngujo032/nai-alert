@@ -1,0 +1,16 @@
+<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Sound test</title>
+<style>body{font-family:system-ui,sans-serif;max-width:420px;margin:30px auto;padding:0 16px}
+button{display:block;width:100%;padding:18px;margin:10px 0;font-size:18px;font-weight:700;border:0;border-radius:12px;color:#fff;cursor:pointer}
+.g{background:#c00}.f{background:#e8590c}.e{background:#a16207}.l{background:#7f1d1d}.t{background:#2563eb}.s{background:#444}</style></head>
+<body><h2>Alert sound test</h2>
+<p>Open this file on your PC to hear each sound. Nothing is sent to the classrooms.</p>
+<button class="g" onclick="p('general')">EMERGENCY</button>
+<button class="f" onclick="p('fire')">FIRE</button>
+<button class="e" onclick="p('earthquake')">EARTHQUAKE</button>
+<button class="l" onclick="p('lockdown')">LOCKDOWN</button>
+<button class="t" onclick="p('test')">TEST / DRILL</button>
+<button class="s" onclick="siren.stop()">STOP</button>
+<script src="sounds.js"></script>
+<script>const siren = createSiren(); function p(t){ siren.play(t); }</script>
+</body></html>

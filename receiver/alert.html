@@ -14,24 +14,26 @@ button{font-size:2.6vw;padding:2vh 4vw;border:0;border-radius:16px;background:#f
 <p id="msg"></p>
 <button id="ackBtn" onclick="ack()">WE ARE SAFE - ACKNOWLEDGE</button>
 <div id="st"></div>
+<script src="sounds.js"></script>
 <script>
-const ctx = new (window.AudioContext || window.webkitAudioContext)();
-const osc = ctx.createOscillator(), gain = ctx.createGain();
-osc.type = 'square'; osc.connect(gain); gain.connect(ctx.destination); gain.gain.value = 1; osc.start();
-let hi = false;
-setInterval(() => { hi = !hi; osc.frequency.setValueAtTime(hi ? 960 : 640, ctx.currentTime); }, 500);
+const siren = createSiren();
+let curId = null;
+const $ = id => document.getElementById(id);
 function ack() {
-  api.ack(); gain.gain.value = 0;              // mute siren after acknowledging
+  api.ack(); siren.mute();                     // mute siren after acknowledging
   document.body.classList.add('safe');
-  document.getElementById('ackBtn').style.display = 'none';
-  document.getElementById('st').textContent = 'Acknowledged. Wait for instructions.';
+  $('ackBtn').style.display = 'none';
+  $('st').textContent = 'Acknowledged. Wait for instructions.';
 }
 api.onAlert(a => {
-  ctx.resume();
-  document.getElementById('title').textContent = a.title;
-  document.getElementById('msg').textContent = a.message;
-  document.body.classList.remove('safe'); gain.gain.value = 1;
-  document.getElementById('ackBtn').style.display = '';
-  document.getElementById('st').textContent = '';
+  $('title').textContent = a.title;
+  $('msg').textContent = a.message;
+  if (a.id !== curId) {                        // a new alert (a reconnect of the same alert will not un-mute)
+    curId = a.id;
+    document.body.classList.remove('safe');
+    $('ackBtn').style.display = '';
+    $('st').textContent = '';
+    siren.play(a.type);
+  }
 });
 </script></body></html>

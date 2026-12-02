@@ -15,89 +15,64 @@
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;background:var(--bg);color:var(--txt);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
 body{padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);min-height:100vh}
-button,input{font:inherit;touch-action:manipulation}
+button,input,select{font:inherit;touch-action:manipulation}
 button{cursor:pointer;border:0;color:inherit}
 .wrap{max-width:720px;margin:0 auto;padding:0 14px 40px}
 [hidden]{display:none!important}
-
-/* login */
+body:not([data-role=owner]) .ownerx{display:none!important}
 #splash{min-height:100vh;display:flex;align-items:center;justify-content:center;color:var(--mut);text-align:center;padding:20px}
 #login{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px}
 .lcard{width:100%;max-width:380px;background:var(--card);border:1px solid var(--line);border-radius:22px;padding:28px 22px;text-align:center}
-.logo{font-size:54px;line-height:1}
-.lcard h1{margin:10px 0 18px;font-size:22px}
-input{width:100%;padding:15px;border-radius:14px;border:1px solid var(--line);background:#0f0f15;color:var(--txt);font-size:17px}
-.primary{width:100%;margin-top:12px;padding:15px;border-radius:14px;background:#dc2626;font-weight:700;font-size:17px}
+.logo{font-size:54px;line-height:1}.lcard h1{margin:10px 0 18px;font-size:22px}
+input,select{width:100%;padding:14px;border-radius:14px;border:1px solid var(--line);background:#0f0f15;color:var(--txt);font-size:16px;margin-top:10px}
+.primary{width:100%;margin-top:14px;padding:15px;border-radius:14px;background:#dc2626;font-weight:700;font-size:17px}
 #err{color:var(--bad);min-height:22px;margin-top:10px;font-size:14px}
-
-/* top bar */
 .top{position:sticky;top:0;z-index:20;display:flex;align-items:center;justify-content:space-between;padding:12px 14px;margin:0 -14px 12px;background:rgba(11,11,15,.92);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
-.brand{font-weight:800;font-size:18px}
+.brand{font-weight:800;font-size:18px}.brand small{display:block;font-weight:500;font-size:12px;color:var(--mut)}
 .right{display:flex;align-items:center;gap:10px}
 .conn{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--mut)}
-.dot{width:10px;height:10px;border-radius:50%;background:var(--bad)}
-.dot.on{background:var(--ok);box-shadow:0 0 8px var(--ok)}
+.dot{width:10px;height:10px;border-radius:50%;background:var(--bad)}.dot.on{background:var(--ok);box-shadow:0 0 8px var(--ok)}
 .iconbtn{width:42px;height:42px;border-radius:12px;background:var(--card);border:1px solid var(--line);font-size:19px}
-
-/* active banner */
 #banner{position:sticky;top:67px;z-index:15;margin-bottom:12px;padding:14px;border-radius:18px;background:linear-gradient(135deg,#b91c1c,#ef4444);animation:pulse 1.4s infinite}
 @keyframes pulse{0%,100%{box-shadow:0 0 0 0 rgba(239,68,68,.6)}50%{box-shadow:0 0 0 10px rgba(239,68,68,0)}}
-#banner .t{font-weight:800;font-size:18px}
-#banner .s{opacity:.95;font-size:14px;margin:2px 0 10px}
-.bar{height:8px;border-radius:6px;background:rgba(255,255,255,.3);overflow:hidden;margin-bottom:12px}
-.bar i{display:block;height:100%;width:0;background:#fff;transition:width .4s}
+#banner .t{font-weight:800;font-size:18px}#banner .s{opacity:.95;font-size:14px;margin:2px 0 10px}
+.bar{height:8px;border-radius:6px;background:rgba(255,255,255,.3);overflow:hidden;margin-bottom:12px}.bar i{display:block;height:100%;width:0;background:#fff;transition:width .4s}
 #clearBtn{width:100%;padding:14px;border-radius:12px;background:#fff;color:#111;font-weight:800;font-size:16px}
-
-/* alert buttons */
 .grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 .alert{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-height:128px;border-radius:22px;font-weight:800;font-size:18px;color:#fff;text-align:center;padding:10px;transition:transform .08s,opacity .2s;box-shadow:0 6px 18px rgba(0,0,0,.35)}
-.alert:active:not(:disabled){transform:scale(.96)}
-.alert:disabled{opacity:.35}
-.alert .ico{font-size:38px;line-height:1}
-.alert small{font-weight:500;font-size:12px;opacity:.9}
-.gen{background:linear-gradient(135deg,#b91c1c,#ef4444)}
-.fire{background:linear-gradient(135deg,#c2410c,#fb923c)}
-.quake{background:linear-gradient(135deg,#a16207,#eab308)}
-.lock{background:linear-gradient(135deg,#6b1d1d,#9f1239)}
-.test{grid-column:1/-1;min-height:64px;flex-direction:row;gap:10px;background:linear-gradient(135deg,#1d4ed8,#3b82f6);font-size:17px}
-.test .ico{font-size:24px}
+.alert:active:not(:disabled){transform:scale(.96)}.alert:disabled{opacity:.35}
+.alert .ico{font-size:38px;line-height:1}.alert small{font-weight:500;font-size:12px;opacity:.9}
+.gen{background:linear-gradient(135deg,#b91c1c,#ef4444)}.fire{background:linear-gradient(135deg,#c2410c,#fb923c)}
+.quake{background:linear-gradient(135deg,#a16207,#eab308)}.lock{background:linear-gradient(135deg,#6b1d1d,#9f1239)}
+.test{grid-column:1/-1;min-height:64px;flex-direction:row;gap:10px;background:linear-gradient(135deg,#1d4ed8,#3b82f6);font-size:17px}.test .ico{font-size:24px}
 #hint{margin:10px 2px 0;font-size:13px;color:var(--mut);text-align:center}
-
-/* rooms */
-.sechead{display:flex;align-items:center;justify-content:space-between;margin:24px 2px 10px}
-h2{margin:0;font-size:17px}
+.sechead{display:flex;align-items:center;justify-content:space-between;margin:24px 2px 10px}h2{margin:0;font-size:17px}
 .chips{display:flex;gap:6px;margin-bottom:10px;overflow-x:auto}
-.chip{padding:8px 14px;border-radius:20px;background:var(--card);border:1px solid var(--line);font-size:14px;white-space:nowrap}
-.chip.sel{background:#fff;color:#111;font-weight:700}
-.room{background:var(--card);border:1px solid var(--line);border-radius:16px;margin-bottom:8px;overflow:hidden}
-.room.off{border-color:#7f1d1d}
+.chip{padding:8px 14px;border-radius:20px;background:var(--card);border:1px solid var(--line);font-size:14px;white-space:nowrap}.chip.sel{background:#fff;color:#111;font-weight:700}
+.room{background:var(--card);border:1px solid var(--line);border-radius:16px;margin-bottom:8px;overflow:hidden}.room.off{border-color:#7f1d1d}
 .rrow{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:13px 14px}
-.rname{font-weight:600;font-size:16px;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rname{font-weight:600;font-size:16px;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.rname small{color:var(--mut);font-weight:500;margin-left:6px;font-size:12px}
 .rr{display:flex;align-items:center;gap:8px;flex-shrink:0}
-.pill{padding:4px 10px;border-radius:12px;font-size:12px;font-weight:700}
-.pill.on{background:rgba(52,211,153,.15);color:var(--ok)}
-.pill.off{background:rgba(248,113,113,.15);color:var(--bad)}
+.pill{padding:4px 10px;border-radius:12px;font-size:12px;font-weight:700}.pill.on{background:rgba(52,211,153,.15);color:var(--ok)}.pill.off{background:rgba(248,113,113,.15);color:var(--bad)}
 .safe{font-size:13px;font-weight:700}
 .more{width:36px;height:36px;border-radius:10px;background:#22222c;font-size:18px}
-.rmenu{display:flex;gap:8px;padding:0 14px 13px}
-.rmenu button{flex:1;padding:11px;border-radius:10px;background:#22222c;font-size:14px}
-.rmenu .del{color:var(--bad)}
+.rmenu{display:flex;gap:8px;padding:0 14px 13px}.rmenu button{flex:1;padding:11px;border-radius:10px;background:#22222c;font-size:14px}.rmenu .del{color:var(--bad)}
 .empty{text-align:center;color:var(--mut);padding:22px}
-details{margin-top:18px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px}
-summary{font-weight:700;cursor:pointer}
-.arow{display:flex;gap:8px;margin-top:12px}
-.arow button{padding:0 20px;border-radius:14px;background:#dc2626;font-weight:700}
+details{margin-top:14px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px}summary{font-weight:700;cursor:pointer}
+.arow{display:flex;gap:8px;margin-top:12px}.arow input{margin-top:0}.arow button,.btn{padding:0 18px;border-radius:12px;background:#dc2626;font-weight:700;min-height:44px}
+.btn2{padding:10px 14px;border-radius:10px;background:#22222c;font-size:14px}
 .note{font-size:12px;color:var(--mut);margin:10px 0 0}
 .logout{display:block;margin:22px auto 0;padding:12px 22px;border-radius:12px;background:var(--card);border:1px solid var(--line);color:var(--mut)}
-
-.srow{display:flex;align-items:center;gap:8px;margin-top:12px}
-.sl{width:112px;font-size:14px;flex-shrink:0}
-select{flex:1;min-width:0;padding:12px;border-radius:12px;border:1px solid var(--line);background:#0f0f15;color:var(--txt);font-size:15px}
-/* toast */
+.srow{display:flex;align-items:center;gap:8px;margin-top:12px}.sl{width:112px;font-size:14px;flex-shrink:0}.srow select{flex:1;min-width:0;margin-top:0}
+.hcard{border:1px solid var(--line);border-radius:14px;padding:12px;margin-top:10px;background:#12121a;cursor:pointer}
+.hrow{display:flex;justify-content:space-between;gap:8px}.hrow span,.hsub{font-size:13px;color:var(--mut)}.hsub{margin-top:4px}
+.hdet{margin-top:10px;border-top:1px solid var(--line);padding-top:10px;cursor:default}
+.hdet table{width:100%;border-collapse:collapse;font-size:14px}.hdet td{padding:7px 4px;border-bottom:1px solid #22222c}
+.g{color:var(--ok)}.r{color:var(--bad)}.y{color:var(--warn)}
+.code{font-size:30px;font-weight:800;letter-spacing:6px;text-align:center;background:#0f0f15;border:1px dashed var(--line);border-radius:12px;padding:12px;margin-top:10px}
+.url{word-break:break-all;font-size:13px;color:#93c5fd;margin-top:6px}
 #toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom));transform:translate(-50%,30px);opacity:0;pointer-events:none;background:#fff;color:#111;font-weight:700;padding:13px 20px;border-radius:14px;transition:.25s;z-index:50;max-width:90vw;text-align:center}
-#toast.show{opacity:1;transform:translate(-50%,0)}
-#toast.err{background:#ef4444;color:#fff}
-#toast.ok{background:var(--ok);color:#06281c}
+#toast.show{opacity:1;transform:translate(-50%,0)}#toast.err{background:#ef4444;color:#fff}#toast.ok{background:var(--ok);color:#06281c}
 @media(min-width:600px){.alert{min-height:150px}}
 </style></head><body>
 
@@ -106,7 +81,8 @@ select{flex:1;min-width:0;padding:12px;border-radius:12px;border:1px solid var(-
   <div class="lcard">
     <div class="logo">🚨</div>
     <h1>School Emergency Alert</h1>
-    <input id="pw" type="password" placeholder="Admin password" autocomplete="current-password" onkeydown="if(event.key==='Enter')login()">
+    <input id="un" placeholder="Username (owner, or your own)" autocomplete="username" autocapitalize="none">
+    <input id="pw" type="password" placeholder="Password" autocomplete="current-password" onkeydown="if(event.key==='Enter')login()">
     <button class="primary" onclick="login()">Login</button>
     <div id="err"></div>
   </div>
@@ -114,44 +90,64 @@ select{flex:1;min-width:0;padding:12px;border-radius:12px;border:1px solid var(-
 
 <div id="app" class="wrap" hidden>
   <div class="top">
-    <div class="brand">🚨 School Alert</div>
-    <div class="right">
-      <div class="conn"><span id="dot" class="dot"></span><span id="connTxt">offline</span></div>
-      <button id="lockBtn" class="iconbtn" aria-label="Safety lock">🔓</button>
-    </div>
+    <div class="brand">🚨 School Alert<small id="who"></small></div>
+    <div class="right"><div class="conn"><span id="dot" class="dot"></span><span id="connTxt">offline</span></div><button id="lockBtn" class="iconbtn" aria-label="Safety lock">🔓</button></div>
   </div>
 
   <div id="banner" hidden>
-    <div class="t" id="bT"></div>
-    <div class="s" id="bS"></div>
+    <div class="t" id="bT"></div><div class="s" id="bS"></div>
     <div class="bar"><i id="bBar"></i></div>
     <button id="clearBtn">✅ ALL CLEAR - close alert on all PCs</button>
   </div>
 
-  <div class="grid" id="grid">
+  <div class="grid">
     <button class="alert gen"   data-type="general"    data-label="EMERGENCY"><span class="ico">🚨</span>EMERGENCY<small>General alert</small></button>
     <button class="alert fire"  data-type="fire"       data-label="FIRE"><span class="ico">🔥</span>FIRE<small>Evacuate</small></button>
     <button class="alert quake" data-type="earthquake" data-label="EARTHQUAKE"><span class="ico">🌍</span>EARTHQUAKE<small>Drop, cover, hold</small></button>
     <button class="alert lock"  data-type="lockdown"   data-label="LOCKDOWN"><span class="ico">🔒</span>LOCKDOWN<small>Lock doors</small></button>
     <button class="alert test"  data-type="test"       data-label="TEST"><span class="ico">🧪</span>TEST / DRILL</button>
   </div>
-  <div id="hint">One tap sends immediately. Tap 🔓 at the top to lock the buttons.</div>
+  <div id="hint"></div>
 
   <div class="sechead"><h2 id="summary">Classrooms</h2></div>
   <div class="chips" id="chips"></div>
   <div id="rooms"></div>
 
-  <details>
-    <summary>🔊 Alert sounds</summary>
-    <div id="sndList"></div>
-    <p class="note">Pick the sound each alert plays on the classroom computers. Changes apply immediately. The ▶ button plays a 4-second preview on THIS device only, not in the classrooms.</p>
+  <details data-load="loadHistory">
+    <summary>📜 History &amp; drill reports</summary>
+    <div id="hist"></div>
+    <p class="note">Tap an alert to see how fast each room responded. You can download it as a file or print it for your drill report.</p>
   </details>
 
-  <details>
+  <details class="ownerx" data-load="loadPush">
+    <summary>📲 Teacher phones (<span id="tCount">0</span>)</summary>
+    <p class="note" style="margin-top:12px">Teachers open this page on their phone and enter the code:</p>
+    <div class="url" id="tUrl"></div>
+    <div class="code" id="tCode">------</div>
+    <div class="arow"><button class="btn2" onclick="newCode()">New code</button><button class="btn2" onclick="testPush()">Send test notification</button></div>
+    <div id="tSubs"></div>
+    <p class="note">Phone alerts are an extra. Silent mode or Do Not Disturb can still mute them.</p>
+  </details>
+
+  <details class="ownerx" data-load="loadAdmins">
+    <summary>👥 Admins</summary>
+    <div id="admList"></div>
+    <div style="margin-top:14px"><input id="aName" placeholder="Full name (e.g. Mr. Santos)"><input id="aUser" placeholder="Username (letters/numbers)" autocapitalize="none"><input id="aPass" type="password" placeholder="Password (8+ characters)"><button class="primary" onclick="addAdmin()">Add admin</button></div>
+    <p class="note">Admins can send and clear alerts and read the history. Only the owner can manage rooms, sounds, phones and admins. Every alert records who sent it.</p>
+  </details>
+
+  <details class="ownerx" data-load="loadSounds">
+    <summary>🔊 Alert sounds</summary>
+    <div id="sndList"></div>
+    <p class="note">Changes apply immediately. The ▶ button plays a 4-second preview on THIS device only.</p>
+  </details>
+
+  <details class="ownerx">
     <summary>➕ Add classroom</summary>
     <div class="arow"><input id="newRoom" placeholder="e.g. Grade 5 - Rizal"><button onclick="addRoom()">Add</button></div>
     <p class="note">Each room gets a secret token. Tap ⋯ on the room, then Copy token, and paste it into the School Alert app on that computer.</p>
   </details>
+
   <button class="logout" onclick="logout()">Logout</button>
 </div>
 <div id="toast"></div>
@@ -160,49 +156,41 @@ select{flex:1;min-width:0;padding:12px;border-radius:12px;border:1px solid var(-
 <script src="sounds.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/socket.io-client@4.7.5/dist/socket.io.min.js"></script>
 <script>
-let cred = '', socket, active = null, rooms = [], filter = 'all', cool = false, prevId = null;
+let cred = '', me = null, socket, active = null, rooms = [], filter = 'all', cool = false, prevId = null, sounds = {}, prev = null, prevT;
 let locked = false; try { locked = localStorage.getItem('locked') === '1'; } catch (e) {}
 const $ = id => document.getElementById(id);
-const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-
-let tt;
-function toast(msg, kind) {
-  const t = $('toast'); t.textContent = msg; t.className = 'show ' + (kind || '');
-  clearTimeout(tt); tt = setTimeout(() => t.className = '', 2600);
-}
-async function api(path, opt = {}) {
-  const r = await fetch(SERVER_URL + path, { ...opt, headers: { 'content-type': 'application/json', 'x-admin-password': cred } });
-  if (!r.ok) throw new Error(r.status);
-  return r.json();
-}
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const getTok = () => { try { return localStorage.getItem('token') || ''; } catch (e) { return ''; } };
 const setTok = t => { try { t ? localStorage.setItem('token', t) : localStorage.removeItem('token'); } catch (e) {} };
-function showLogin() { $('splash').hidden = true; $('login').hidden = false; }
-async function enter() {
-  const r = await api('/api/login', { method: 'POST' });
-  if (r.token) { setTok(r.token); cred = r.token; }   // stay signed in on this device
-  start();
+let tt;
+function toast(msg, kind) { const t = $('toast'); t.textContent = msg; t.className = 'show ' + (kind || ''); clearTimeout(tt); tt = setTimeout(() => t.className = '', 2600); }
+async function api(path, opt = {}) {
+  const r = await fetch(SERVER_URL + path, { ...opt, headers: { 'content-type': 'application/json', 'x-auth': cred } });
+  if (!r.ok) { const e = new Error(r.status); try { e.msg = (await r.json()).error; } catch (_) {} throw e; }
+  return r.json();
 }
+const post = (p, b) => api(p, { method: 'POST', body: JSON.stringify(b) });
+function showLogin() { $('splash').hidden = true; $('login').hidden = false; }
+
 async function login() {
-  const pass = $('pw').value; $('err').textContent = '';
-  if (!pass) return;
-  cred = pass;
-  try { await enter(); }
-  catch (e) { $('err').textContent = e.message === '401' ? 'Wrong password' : 'Cannot reach server - wait a few seconds and try again'; }
+  $('err').textContent = ''; const u = $('un').value.trim(), p = $('pw').value; if (!u || !p) return;
+  try {
+    const r = await fetch(SERVER_URL + '/api/login', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ username: u, password: p }) });
+    const b = await r.json().catch(() => ({}));
+    if (r.status === 429) return $('err').textContent = b.error || 'Too many attempts. Try again later.';
+    if (r.status === 401) return $('err').textContent = 'Wrong username or password';
+    if (!r.ok) throw new Error('net');
+    setTok(b.token); cred = b.token; me = b.user; start();
+  } catch (e) { $('err').textContent = 'Cannot reach server - wait a few seconds and try again'; }
 }
 async function autoLogin() {
-  const t = getTok();
-  if (!t) return showLogin();
-  cred = t;
-  try { await enter(); }
-  catch (e) {
-    if (e.message === '401') { setTok(''); showLogin(); }
-    else { $('splash').textContent = 'Connecting to server... (it may be waking up)'; setTimeout(autoLogin, 3000); }
-  }
+  const t = getTok(); if (!t) return showLogin(); cred = t;
+  try { me = (await api('/api/me')).user; start(); }
+  catch (e) { if (e.message === '401') { setTok(''); showLogin(); } else { $('splash').textContent = 'Connecting to server... (it may be waking up)'; setTimeout(autoLogin, 3000); } }
 }
-function logout() { setTok(''); sessionStorage.clear(); location.reload(); }
+function logout() { setTok(''); location.reload(); }
 
-function connected() { return socket && socket.connected; }
+const connected = () => socket && socket.connected;
 function setBtns() {
   const off = locked || cool || !connected();
   document.querySelectorAll('.alert').forEach(b => b.disabled = off);
@@ -214,31 +202,27 @@ function send(type, label) {
   if (!connected()) return toast('Not connected - alert NOT sent', 'err');
   if (cool) return;
   cool = true; setBtns(); setTimeout(() => { cool = false; setBtns(); }, 3000);
-  socket.emit('trigger', { type });
-  if (navigator.vibrate) navigator.vibrate(150);
-  toast('Sending ' + label + '...', 'ok');
+  socket.emit('trigger', { type }); if (navigator.vibrate) navigator.vibrate(150); toast('Sending ' + label + '...', 'ok');
 }
 
 function start() {
-  $('login').hidden = true; $('splash').hidden = true; $('app').hidden = false;
-  socket = io(SERVER_URL, { auth: { role: 'admin', password: cred } });
-  socket.on('connect', () => { $('dot').className = 'dot on'; $('connTxt').textContent = 'connected'; setBtns(); loadRooms(); loadSounds(); });
-  socket.on('disconnect', () => { $('dot').className = 'dot'; $('connTxt').textContent = 'offline'; setBtns(); });
-  socket.on('connect_error', () => { $('dot').className = 'dot'; $('connTxt').textContent = 'offline'; setBtns(); });
+  $('splash').hidden = true; $('login').hidden = true; $('app').hidden = false;
+  document.body.dataset.role = me.role; $('who').textContent = me.name + (me.role === 'owner' ? ' (owner)' : '');
+  socket = io(SERVER_URL, { auth: { role: 'admin', token: cred } });
+  socket.on('connect', () => { $('dot').className = 'dot on'; $('connTxt').textContent = 'connected'; setBtns(); loadRooms(); });
+  const off = () => { $('dot').className = 'dot'; $('connTxt').textContent = 'offline'; setBtns(); };
+  socket.on('disconnect', off); socket.on('connect_error', off);
   socket.on('state', s => {
     const id = s.active ? s.active.id : null;
     if (id && id !== prevId) toast('Alert sent: ' + s.active.title, 'ok');
-    if (!id && prevId) toast('All clear sent', 'ok');
+    if (!id && prevId) { toast('All clear sent', 'ok'); if ($('hist').closest('details').open) loadHistory(); }
     prevId = id; active = s.active; draw();
   });
-  socket.on('rooms', loadRooms);
-  socket.on('denied', logout);
-  document.querySelectorAll('.alert').forEach(b => {
-    b.addEventListener('click', () => send(b.dataset.type, b.dataset.label));
-    b.addEventListener('contextmenu', e => e.preventDefault());
-  });
+  socket.on('rooms', loadRooms); socket.on('denied', logout); socket.on('notice', n => toast(n.msg, 'err'));
+  document.querySelectorAll('.alert').forEach(b => { b.addEventListener('click', () => send(b.dataset.type, b.dataset.label)); b.addEventListener('contextmenu', e => e.preventDefault()); });
   $('lockBtn').onclick = () => { locked = !locked; try { localStorage.setItem('locked', locked ? '1' : '0'); } catch (e) {} setBtns(); toast(locked ? 'Buttons locked' : 'Buttons unlocked'); };
   $('clearBtn').onclick = () => { if (connected()) { socket.emit('clear'); if (navigator.vibrate) navigator.vibrate(100); } else toast('Not connected', 'err'); };
+  document.querySelectorAll('details[data-load]').forEach(d => d.addEventListener('toggle', () => { if (d.open) window[d.dataset.load](); }));
   setBtns();
 }
 async function loadRooms() { try { rooms = await api('/api/rooms'); draw(); } catch (e) {} }
@@ -249,63 +233,115 @@ function draw() {
   $('banner').hidden = !active;
   if (active) {
     $('bT').textContent = '⚠ ALERT ACTIVE: ' + active.title;
-    $('bS').textContent = `${ack} of ${total} rooms marked safe`;
+    $('bS').textContent = `${ack} of ${total} rooms marked safe` + (active.sentBy ? ` - sent by ${active.sentBy}` : '');
     $('bBar').style.width = (total ? Math.round(ack / total * 100) : 0) + '%';
   }
-  const chips = [['all', 'All', total], ['online', 'Online', on], ['offline', 'Offline', total - on]];
-  $('chips').innerHTML = chips.map(c => `<button class="chip ${filter === c[0] ? 'sel' : ''}" data-f="${c[0]}">${c[1]} (${c[2]})</button>`).join('');
-  const list = rooms.filter(r => filter === 'all' || (filter === 'online' ? r.online : !r.online))
-    .sort((a, b) => (a.online - b.online) || (a.acked - b.acked) || a.name.localeCompare(b.name));
+  $('chips').innerHTML = [['all', 'All', total], ['online', 'Online', on], ['offline', 'Offline', total - on]].map(c => `<button class="chip ${filter === c[0] ? 'sel' : ''}" data-f="${c[0]}">${c[1]} (${c[2]})</button>`).join('');
+  const list = rooms.filter(r => filter === 'all' || (filter === 'online' ? r.online : !r.online)).sort((a, b) => (a.online - b.online) || (a.acked - b.acked) || a.name.localeCompare(b.name));
   $('rooms').innerHTML = list.length ? list.map(r => `
     <div class="room ${r.online ? '' : 'off'}">
       <div class="rrow">
-        <div class="rname">${esc(r.name)}</div>
-        <div class="rr">
-          ${active ? `<span class="safe">${r.acked ? '✅ Safe' : '⏳'}</span>` : ''}
+        <div class="rname">${esc(r.name)}${r.version ? `<small>v${esc(r.version)}</small>` : ''}</div>
+        <div class="rr">${active ? `<span class="safe">${r.acked ? '✅ Safe' : '⏳'}</span>` : ''}
           <span class="pill ${r.online ? 'on' : 'off'}">${r.online ? 'Online' : 'Offline'}</span>
-          <button class="more" data-more="${r.id}" aria-label="Options">⋯</button>
-        </div>
+          <button class="more ownerx" data-more="${r.id}" aria-label="Options">⋯</button></div>
       </div>
-      <div class="rmenu" id="m${r.id}" hidden>
-        <button data-copy="${r.token}">📋 Copy token</button>
-        <button class="del" data-del="${r.id}">🗑 Delete</button>
-      </div>
+      <div class="rmenu" id="m${r.id}" hidden><button data-copy="${esc(r.token)}">📋 Copy token</button><button class="del" data-del="${r.id}">🗑 Delete</button></div>
     </div>`).join('') : '<div class="empty">No classrooms here</div>';
 }
-document.addEventListener('click', async e => {
-  const t = e.target;
-  if (t.dataset.f) { filter = t.dataset.f; draw(); }
-  if (t.dataset.more) { const m = $('m' + t.dataset.more); m.hidden = !m.hidden; }
-  if (t.dataset.copy) {
-    try { await navigator.clipboard.writeText(t.dataset.copy); toast('Token copied', 'ok'); }
-    catch (err) { prompt('Copy this token:', t.dataset.copy); }
-  }
-  if (t.dataset.del && confirm('Delete this classroom?')) { await api('/api/rooms/' + t.dataset.del, { method: 'DELETE' }); loadRooms(); }
-});
-async function addRoom() {
-  const name = $('newRoom').value.trim(); if (!name) return;
-  try { await api('/api/rooms', { method: 'POST', body: JSON.stringify({ name }) }); $('newRoom').value = ''; toast('Classroom added', 'ok'); loadRooms(); }
-  catch (e) { toast('Could not add (name may already exist)', 'err'); }
+
+// ---- history & reports ----
+const TL = { general: ['🚨', 'Emergency'], fire: ['🔥', 'Fire'], earthquake: ['🌍', 'Earthquake'], lockdown: ['🔒', 'Lockdown'], test: ['🧪', 'Drill'] };
+const fmt = d => d ? new Date(d).toLocaleString([], { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }) : '-';
+const dur = a => { if (!a.cleared_at) return 'not cleared'; const s = Math.round((new Date(a.cleared_at) - new Date(a.created_at)) / 1000); return Math.floor(s / 60) + 'm ' + String(s % 60).padStart(2, '0') + 's'; };
+let openId = null;
+async function loadHistory() {
+  try {
+    const list = await api('/api/alerts');
+    $('hist').innerHTML = list.length ? list.map(a => { const t = TL[a.type] || ['⚠', a.type]; return `
+      <div class="hcard" data-h="${a.id}"><div class="hrow"><b>${t[0]} ${t[1]}</b><span>${fmt(a.created_at)}</span></div>
+      <div class="hsub">by ${esc(a.sent_by || '-')} | ${a.acked}/${a.rooms_online == null ? '-' : a.rooms_online} responded${a.avg_secs != null ? ' | avg ' + a.avg_secs + 's' : ''} | open ${dur(a)}</div>
+      <div class="hdet" id="hd${a.id}" hidden></div></div>`; }).join('') : '<div class="empty">No alerts yet</div>';
+    if (openId) showDetail(openId, true);
+  } catch (e) {}
 }
+async function showDetail(id, keep) {
+  const box = $('hd' + id); if (!box) return;
+  if (!keep && !box.hidden) { box.hidden = true; openId = null; return; }
+  document.querySelectorAll('.hdet').forEach(x => x.hidden = true); openId = id;
+  try {
+    const a = await api('/api/alerts/' + id), secs = a.rooms.map(r => r.secs).filter(x => x != null), none = a.rooms.filter(r => r.secs == null && r.was_online).length, off = a.rooms.filter(r => !r.was_online).length;
+    box.innerHTML = `<div class="hsub" style="margin:0 0 8px">Cleared by ${esc(a.cleared_by || '-')} | fastest ${secs.length ? Math.min(...secs) + 's' : '-'} | slowest ${secs.length ? Math.max(...secs) + 's' : '-'} | no response: ${none} | offline: ${off}</div>
+      <table>${a.rooms.map(r => `<tr><td>${esc(r.room_name)}</td><td style="text-align:right" class="${r.secs != null ? 'g' : r.was_online ? 'r' : 'y'}">${r.secs != null ? r.secs + 's' : r.was_online ? 'No response' : 'Was offline'}</td></tr>`).join('') || '<tr><td>No room data for this alert</td></tr>'}</table>
+      <div class="arow"><button class="btn2" data-csv="${id}">⬇ Download file</button><button class="btn2" data-print="${id}">🖨 Print</button></div>`;
+    box.hidden = false; box._a = a;
+  } catch (e) { toast('Could not load report', 'err'); }
+}
+async function downloadCsv(id) {
+  const r = await fetch(SERVER_URL + '/api/alerts/' + id + '/csv', { headers: { 'x-auth': cred } }), b = await r.blob(), a = document.createElement('a');
+  a.href = URL.createObjectURL(b); a.download = 'alert-report-' + id + '.csv'; document.body.appendChild(a); a.click(); a.remove();
+}
+function printReport(id) {
+  const a = $('hd' + id)._a; if (!a) return; const t = TL[a.type] || ['', a.type], school = typeof SCHOOL_NAME !== 'undefined' ? SCHOOL_NAME : '';
+  const w = window.open('', '_blank'); if (!w) return toast('Allow pop-ups to print', 'err');
+  w.document.write(`<title>Alert report</title><body style="font-family:sans-serif;padding:24px"><h2>${esc(school)}<br>${esc(t[1])} alert report</h2>
+    <p>Sent by <b>${esc(a.sent_by || '-')}</b> on ${esc(fmt(a.created_at))}. Cleared by ${esc(a.cleared_by || '-')} on ${esc(fmt(a.cleared_at))}.<br>Rooms online when sent: ${a.rooms_online == null ? '-' : a.rooms_online} of ${a.rooms_total == null ? '-' : a.rooms_total}.</p>
+    <table border="1" cellpadding="6" style="border-collapse:collapse;width:100%"><tr><th align="left">Room</th><th align="left">Result</th></tr>
+    ${a.rooms.map(r => `<tr><td>${esc(r.room_name)}</td><td>${r.secs != null ? 'Safe after ' + r.secs + ' seconds' : r.was_online ? 'No response' : 'Was offline'}</td></tr>`).join('')}</table></body>`);
+  w.document.close(); w.focus(); w.print();
+}
+
+// ---- teacher phones ----
+async function loadPush() {
+  try {
+    const [c, s] = await Promise.all([api('/api/push/code'), api('/api/push/subs')]);
+    $('tUrl').textContent = location.origin + '/teacher.html'; $('tCode').textContent = c.code; $('tCount').textContent = s.length;
+    $('tSubs').innerHTML = s.map(x => `<div class="srow"><div class="sl" style="flex:1;width:auto">📱 ${esc(x.name || '(no name)')}</div><button class="more" data-unsub="${x.id}">✕</button></div>`).join('');
+  } catch (e) {}
+}
+async function newCode() { if (confirm('Make a new code? The old code stops working for new phones.')) { await post('/api/push/code', {}); loadPush(); } }
+async function testPush() { try { await post('/api/push/test', {}); toast('Test notification sent', 'ok'); } catch (e) { toast('Could not send', 'err'); } }
+
+// ---- admins ----
+async function loadAdmins() {
+  try {
+    const l = await api('/api/admins');
+    $('admList').innerHTML = l.length ? l.map(a => `<div class="srow"><div class="sl" style="flex:1;width:auto">${esc(a.name)} <small style="color:var(--mut)">@${esc(a.username)}</small></div><button class="btn2" data-reset="${a.id}">Reset password</button><button class="more" data-deladm="${a.id}">✕</button></div>`).join('') : '<div class="empty">No extra admins yet</div>';
+  } catch (e) {}
+}
+async function addAdmin() {
+  try { await post('/api/admins', { name: $('aName').value, username: $('aUser').value, password: $('aPass').value }); ['aName', 'aUser', 'aPass'].forEach(i => $(i).value = ''); toast('Admin added', 'ok'); loadAdmins(); }
+  catch (e) { toast(e.msg || 'Could not add', 'err'); }
+}
+
+// ---- sounds ----
 const TYPES = [['general', '🚨 Emergency'], ['fire', '🔥 Fire'], ['earthquake', '🌍 Earthquake'], ['lockdown', '🔒 Lockdown'], ['test', '🧪 Test / Drill']];
-let sounds = {}, prev = null, prevT;
 async function loadSounds() { try { sounds = await api('/api/sounds'); renderSounds(); } catch (e) {} }
 function renderSounds() {
-  $('sndList').innerHTML = TYPES.map(([t, l]) => `<div class="srow"><div class="sl">${l}</div>
-    <select data-snd="${t}">${SOUND_LIST.map(o => `<option value="${esc(o.id)}" ${sounds[t] === o.id ? 'selected' : ''}>${esc(o.label)}</option>`).join('')}</select>
-    <button class="more" data-play="${t}" aria-label="Preview">▶</button></div>`).join('');
+  $('sndList').innerHTML = TYPES.map(([t, l]) => `<div class="srow"><div class="sl">${l}</div><select data-snd="${t}">${SOUND_LIST.map(o => `<option value="${esc(o.id)}" ${sounds[t] === o.id ? 'selected' : ''}>${esc(o.label)}</option>`).join('')}</select><button class="more" data-play="${t}" aria-label="Preview">▶</button></div>`).join('');
 }
+async function addRoom() {
+  const name = $('newRoom').value.trim(); if (!name) return;
+  try { await post('/api/rooms', { name }); $('newRoom').value = ''; toast('Classroom added', 'ok'); loadRooms(); } catch (e) { toast('Could not add (name may already exist)', 'err'); }
+}
+
 document.addEventListener('change', async e => {
   const t = e.target.dataset.snd; if (!t) return;
-  try { sounds = await api('/api/sounds', { method: 'PUT', body: JSON.stringify({ type: t, sound: e.target.value }) }); toast('Sound saved', 'ok'); }
-  catch (err) { toast('Could not save sound', 'err'); }
+  try { sounds = await api('/api/sounds', { method: 'PUT', body: JSON.stringify({ type: t, sound: e.target.value }) }); toast('Sound saved', 'ok'); } catch (err) { toast('Could not save sound', 'err'); }
 });
-document.addEventListener('click', e => {
-  const t = e.target.dataset.play; if (!t) return;
-  if (!prev) prev = createSiren();
-  prev.play(sounds[t] || DEFAULT_SOUND[t]);
-  clearTimeout(prevT); prevT = setTimeout(() => prev.stop(), 4000);
-  toast('Preview playing (this device only)');
+document.addEventListener('click', async e => {
+  const t = e.target, d = t.dataset;
+  if (d.f) { filter = d.f; draw(); }
+  if (d.more) { const m = $('m' + d.more); m.hidden = !m.hidden; }
+  if (d.copy) { try { await navigator.clipboard.writeText(d.copy); toast('Token copied', 'ok'); } catch (err) { prompt('Copy this token:', d.copy); } }
+  if (d.del && confirm('Delete this classroom?')) { await api('/api/rooms/' + d.del, { method: 'DELETE' }); loadRooms(); }
+  if (d.play) { if (!prev) prev = createSiren(); prev.play(sounds[d.play] || DEFAULT_SOUND[d.play]); clearTimeout(prevT); prevT = setTimeout(() => prev.stop(), 4000); toast('Preview playing (this device only)'); }
+  if (d.csv) downloadCsv(d.csv);
+  if (d.print) printReport(d.print);
+  if (d.unsub && confirm('Remove this phone?')) { await api('/api/push/subs/' + d.unsub, { method: 'DELETE' }); loadPush(); }
+  if (d.deladm && confirm('Delete this admin? They are logged out immediately.')) { await api('/api/admins/' + d.deladm, { method: 'DELETE' }); loadAdmins(); }
+  if (d.reset) { const p = prompt('New password for this admin (8+ characters):'); if (p) { try { await api('/api/admins/' + d.reset + '/password', { method: 'PUT', body: JSON.stringify({ password: p }) }); toast('Password changed', 'ok'); } catch (err) { toast(err.msg || 'Failed', 'err'); } } }
+  const h = t.closest && t.closest('[data-h]'); if (h && !t.closest('.hdet')) showDetail(h.dataset.h);
 });
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
 autoLogin();

@@ -12,6 +12,7 @@ button{font-size:2.6vw;padding:2vh 4vw;border:0;border-radius:16px;background:#f
 <body>
 <h1 id="title">EMERGENCY</h1>
 <p id="msg"></p>
+<div id="by" style="font-size:2vw;opacity:.85;margin:-3vh 0 4vh"></div>
 <button id="ackBtn" onclick="ack()">WE ARE SAFE - ACKNOWLEDGE</button>
 <div id="st"></div>
 <script src="sounds.js"></script>
@@ -28,6 +29,7 @@ function ack() {
 api.onAlert(a => {
   $('title').textContent = a.title;
   $('msg').textContent = a.message;
+  $('by').textContent = a.sentBy ? 'Sent by ' + a.sentBy : '';
   if (a.id !== curId) {                        // a new alert (a reconnect of the same alert will not un-mute)
     curId = a.id;
     document.body.classList.remove('safe');

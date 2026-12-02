@@ -2,12 +2,13 @@ const { app, BrowserWindow, Tray, Menu, ipcMain, nativeImage, powerSaveBlocker }
 const path = require('path');
 const fs = require('fs');
 const { io } = require('socket.io-client');
+const { autoUpdater } = require('electron-updater');
 const cfg = require('./config.json');
 
 if (!app.requestSingleInstanceLock()) {
   app.quit();
 } else {
-  let tray, socket, alertWin, setupWin, alertData = null, keepTop, token = '', status = 'Starting...';
+  let tray, socket, alertWin, setupWin, alertData = null, keepTop, token = '', status = 'Starting...', updateReady = false, installing = false;
   const tokenFile = () => path.join(app.getPath('userData'), 'room.json');
   const loadToken = () => { try { return JSON.parse(fs.readFileSync(tokenFile(), 'utf8')).token || ''; } catch (e) { return ''; } };
 
@@ -16,7 +17,7 @@ if (!app.requestSingleInstanceLock()) {
     if (!tray) return;
     tray.setToolTip('School Alert - ' + s);
     tray.setContextMenu(Menu.buildFromTemplate([
-      { label: 'School Alert', enabled: false },
+      { label: 'School Alert v' + app.getVersion(), enabled: false },
       { label: s, enabled: false }
     ]));
   }
@@ -24,7 +25,7 @@ if (!app.requestSingleInstanceLock()) {
   function connect() {
     if (socket) socket.close();
     if (!token) return setStatus('Not set up');
-    socket = io(cfg.SERVER_URL, { auth: { token }, reconnectionDelayMax: 5000 });
+    socket = io(cfg.SERVER_URL, { auth: { token, version: app.getVersion() }, reconnectionDelayMax: 5000 });
     socket.on('connect', () => setStatus('Connected'));
     socket.on('hello', d => setStatus('Connected: ' + d.name));
     socket.on('connect_error', () => setStatus('Offline - retrying'));
@@ -64,6 +65,22 @@ if (!app.requestSingleInstanceLock()) {
     alertData = null;
     clearInterval(keepTop);
     if (alertWin) { alertWin.destroy(); alertWin = null; }
+    tryInstall();
+  }
+
+  // ---- automatic updates (installs only when no alert is showing) ----
+  function tryInstall() {
+    if (!updateReady || alertData || installing) return;
+    installing = true; setStatus('Updating...');
+    setTimeout(() => autoUpdater.quitAndInstall(true, true), 1500);
+  }
+  function setupUpdates() {
+    if (!app.isPackaged) return;
+    autoUpdater.autoDownload = true; autoUpdater.logger = null;
+    autoUpdater.on('update-downloaded', () => { updateReady = true; tryInstall(); });
+    autoUpdater.on('error', () => {});
+    const check = () => autoUpdater.checkForUpdates().catch(() => {});
+    setTimeout(check, 45 * 1000); setInterval(check, 4 * 3600 * 1000); setInterval(tryInstall, 60 * 1000);
   }
 
   function showSetup() {
@@ -97,5 +114,6 @@ if (!app.requestSingleInstanceLock()) {
     token = loadToken();
     if (!token || process.argv.includes('--setup')) showSetup();
     connect();
+    setupUpdates();
   });
 }

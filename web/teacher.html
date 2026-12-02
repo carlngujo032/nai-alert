@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>School Alert for Teachers</title>
+<link rel="manifest" href="teacher-manifest.json">
+<meta name="theme-color" content="#0b0b0f">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Alert">
+<style>
+*{box-sizing:border-box}html,body{margin:0;background:#0b0b0f;color:#f3f3f7;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+body{padding:env(safe-area-inset-top) 16px env(safe-area-inset-bottom);min-height:100vh;display:flex;align-items:center;justify-content:center}
+.card{width:100%;max-width:400px;background:#17171f;border:1px solid #2a2a36;border-radius:22px;padding:26px 22px;text-align:center}
+.logo{font-size:52px}h1{font-size:21px;margin:8px 0 6px}p{color:#9a9aaa;font-size:15px;line-height:1.45;margin:6px 0 16px}
+input{width:100%;padding:15px;border-radius:14px;border:1px solid #2a2a36;background:#0f0f15;color:#f3f3f7;font:inherit;font-size:17px;margin-bottom:10px}
+button{width:100%;padding:15px;border:0;border-radius:14px;background:#dc2626;color:#fff;font:inherit;font-weight:700;font-size:17px;cursor:pointer}
+button.alt{background:#2a2a36;margin-top:10px}
+#msg{min-height:22px;margin-top:12px;font-size:14px}.ok{color:#34d399}.bad{color:#f87171}.warn{color:#fbbf24}
+.hint{font-size:13px;color:#9a9aaa;margin-top:14px;text-align:left}
+[hidden]{display:none!important}
+</style></head><body>
+<div class="card">
+  <div class="logo">🚨</div>
+  <h1>School Alert for Teachers</h1>
+  <p>Get emergency alerts on this phone, even when the app is closed.</p>
+  <div id="form">
+    <input id="name" placeholder="Your name (e.g. Ms. Cruz)" autocomplete="name">
+    <input id="code" placeholder="Teacher code from the office" autocapitalize="characters" autocomplete="off">
+    <button onclick="enable()">Turn on alerts</button>
+  </div>
+  <div id="on" hidden>
+    <p class="ok" style="font-size:18px;font-weight:700">Alerts are ON for this phone</p>
+    <button class="alt" onclick="disable()">Turn off</button>
+  </div>
+  <div id="msg"></div>
+  <div class="hint" id="ios" hidden><b>iPhone:</b> first tap the Share button in Safari, choose <b>Add to Home Screen</b>, then open the Alert icon from your home screen and turn on alerts there. Needs iOS 16.4 or newer.</div>
+  <div class="hint">This is an extra notification. Phone volume, silent mode and Do Not Disturb can still mute it, so always follow the school's official alarm.</div>
+</div>
+<script src="config.js"></script>
+<script>
+const $ = id => document.getElementById(id);
+const say = (t, c) => { $('msg').textContent = t; $('msg').className = c || ''; };
+const supported = 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window;
+const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) && !window.navigator.standalone;
+if (isIOS) $('ios').hidden = false;
+try { $('name').value = localStorage.getItem('tname') || ''; } catch (e) {}
+const b64 = s => { const p = '='.repeat((4 - s.length % 4) % 4), r = atob((s + p).replace(/-/g, '+').replace(/_/g, '/')); return Uint8Array.from(r, c => c.charCodeAt(0)); };
+async function reg() { await navigator.serviceWorker.register('sw.js'); return navigator.serviceWorker.ready; }
+async function refresh() {
+  if (!supported) { say(isIOS ? 'On iPhone, add this page to your Home Screen first (see below).' : 'This browser cannot receive alerts. Use Chrome on Android.', 'warn'); return; }
+  const sub = await (await reg()).pushManager.getSubscription();
+  $('form').hidden = !!sub; $('on').hidden = !sub;
+}
+async function enable() {
+  const name = $('name').value.trim(), code = $('code').value.trim();
+  if (!name || !code) return say('Please type your name and the teacher code.', 'bad');
+  if (!supported) return refresh();
+  try {
+    say('Asking permission...');
+    if ((await Notification.requestPermission()) !== 'granted') return say('Notifications are blocked. Allow them in your phone settings, then try again.', 'bad');
+    const r = await reg();
+    const key = (await (await fetch(SERVER_URL + '/api/push/key')).json()).key;
+    const sub = (await r.pushManager.getSubscription()) || await r.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: b64(key) });
+    const res = await fetch(SERVER_URL + '/api/push/subscribe', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ code, name, subscription: sub.toJSON() }) });
+    const body = await res.json().catch(() => ({}));
+    if (!res.ok) { if (res.status === 401) await sub.unsubscribe(); return say(body.error || 'Could not turn on alerts.', 'bad'); }
+    try { localStorage.setItem('tname', name); } catch (e) {}
+    say('Done! You will get alerts on this phone.', 'ok'); refresh();
+  } catch (e) { say('Could not reach the server. Wait a few seconds and try again.', 'bad'); }
+}
+async function disable() {
+  const r = await reg(), sub = await r.pushManager.getSubscription();
+  if (sub) { try { await fetch(SERVER_URL + '/api/push/unsubscribe', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ endpoint: sub.endpoint }) }); } catch (e) {} await sub.unsubscribe(); }
+  say('Alerts are off for this phone.'); refresh();
+}
+refresh();
+</script></body></html>

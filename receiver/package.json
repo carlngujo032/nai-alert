@@ -1,17 +1,49 @@
 {
   "name": "school-alert",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "School Alert receiver",
   "main": "main.js",
   "author": "School",
-  "scripts": { "start": "electron .", "build": "electron-builder --win" },
-  "dependencies": { "socket.io-client": "4.7.5" },
-  "devDependencies": { "electron": "^33.0.0", "electron-builder": "^25.0.0" },
+  "scripts": {
+    "start": "electron .",
+    "build": "electron-builder --win --publish never"
+  },
+  "dependencies": {
+    "socket.io-client": "4.7.5",
+    "electron-updater": "^6.3.9"
+  },
+  "devDependencies": {
+    "electron": "^33.0.0",
+    "electron-builder": "^25.0.0"
+  },
   "build": {
     "appId": "ph.school.alert",
     "productName": "School Alert",
-    "files": ["main.js", "preload.js", "sounds.js", "sounds/**", "*.html", "config.json", "assets/**"],
-    "win": { "target": "nsis", "icon": "assets/icon.png" },
-    "nsis": { "oneClick": true, "perMachine": true, "runAfterFinish": true }
+    "files": [
+      "main.js",
+      "preload.js",
+      "sounds.js",
+      "sounds/**",
+      "*.html",
+      "config.json",
+      "assets/**"
+    ],
+    "win": {
+      "target": "nsis",
+      "icon": "assets/icon.png"
+    },
+    "nsis": {
+      "oneClick": true,
+      "perMachine": false,
+      "runAfterFinish": true,
+      "artifactName": "School-Alert-Setup-${version}.exe"
+    },
+    "publish": [
+      {
+        "provider": "github",
+        "owner": "carlngujo032",
+        "repo": "nai-alert-releases"
+      }
+    ]
   }
 }
